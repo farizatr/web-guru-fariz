@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Nilai extends Model
+{
+    protected $table = 'nilai';
+
+    protected $fillable = ['tugas_id', 'siswa_id', 'nilai'];
+
+    // Satu nilai milik satu tugas
+    public function tugas(): BelongsTo
+    {
+        return $this->belongsTo(Tugas::class);
+    }
+
+    // Satu nilai milik satu siswa
+    public function siswa(): BelongsTo
+    {
+        return $this->belongsTo(Siswa::class);
+    }
+}

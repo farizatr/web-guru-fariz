@@ -1,0 +1,25 @@
+<?php
+
+use App\Http\Controllers\KelasController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'welcome')->name('home');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Ditulis sebelum resource supaya "template-siswa" tidak dianggap sebagai {kelas}.
+    Route::get('kelas/template-siswa', [KelasController::class, 'templateSiswa'])->name('kelas.template-siswa');
+
+    // parameters(): tanpa ini Laravel menamai parameternya {kela} (bentuk tunggal otomatis dari "kelas")
+    Route::resource('kelas', KelasController::class)
+        ->only(['index', 'store', 'show'])
+        ->parameters(['kelas' => 'kelas']);
+    Route::post('kelas/{kelas}/import-siswa', [KelasController::class, 'importSiswa'])->name('kelas.import-siswa');
+    Route::put('kelas/{kelas}/mapel', [KelasController::class, 'updateMapel'])->name('kelas.update-mapel');
+
+    Route::livewire('nilai', 'pages::nilai.input')->name('nilai.input');
+    Route::livewire('nilai/rekap', 'pages::nilai.rekap')->name('nilai.rekap');
+});
+
+require __DIR__.'/settings.php';
