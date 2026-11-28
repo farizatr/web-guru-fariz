@@ -10,15 +10,24 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Tugas extends Model
 {
     use SoftDeletes;
+
     protected $table = 'tugas';
 
-    protected $fillable = ['kelas_id', 'mapel_id', 'judul', 'tanggal', 'bobot'];
+    protected $fillable = ['kelas_id', 'mapel_id', 'jenis_penilaian_id', 'semester', 'judul', 'tanggal', 'bobot'];
 
     protected function casts(): array
     {
         return [
             'tanggal' => 'date',
         ];
+    }
+
+    /**
+     * Semester berjalan: Juli-Desember ganjil, Januari-Juni genap.
+     */
+    public static function semesterBerjalan(): string
+    {
+        return today()->month >= 7 ? 'ganjil' : 'genap';
     }
 
     // Satu tugas milik satu kelas
@@ -31,6 +40,12 @@ class Tugas extends Model
     public function mapel(): BelongsTo
     {
         return $this->belongsTo(Mapel::class);
+    }
+
+    // Satu tugas punya satu jenis penilaian (Tugas, UTS, dst)
+    public function jenisPenilaian(): BelongsTo
+    {
+        return $this->belongsTo(JenisPenilaian::class);
     }
 
     // Satu tugas punya banyak nilai (satu per siswa)

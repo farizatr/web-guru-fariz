@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
     // Ditulis sebelum resource supaya "template-siswa" tidak dianggap sebagai {kelas}.
     Route::get('kelas/template-siswa', [KelasController::class, 'templateSiswa'])->name('kelas.template-siswa');
@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('nilai', 'pages::nilai.input')->name('nilai.input');
     Route::livewire('nilai/rekap', 'pages::nilai.rekap')->name('nilai.rekap');
+    Route::livewire('nilai/jenis', 'pages::nilai.jenis')->name('nilai.jenis');
 });
 
 require __DIR__.'/settings.php';

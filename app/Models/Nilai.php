@@ -11,6 +11,13 @@ class Nilai extends Model
 
     protected $fillable = ['tugas_id', 'siswa_id', 'nilai'];
 
+    protected function casts(): array
+    {
+        return [
+            'nilai' => 'integer',  // null tetap null (belum mengumpulkan), 0 tetap 0
+        ];
+    }
+
     // Satu nilai milik satu tugas
     public function tugas(): BelongsTo
     {

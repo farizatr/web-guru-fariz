@@ -24,6 +24,9 @@
                     <flux:sidebar.item icon="chart-bar" :href="route('nilai.rekap')" :current="request()->routeIs('nilai.rekap')" wire:navigate>
                         Rekap Nilai
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="scale" :href="route('nilai.jenis')" :current="request()->routeIs('nilai.jenis')" wire:navigate>
+                        Jenis Penilaian
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

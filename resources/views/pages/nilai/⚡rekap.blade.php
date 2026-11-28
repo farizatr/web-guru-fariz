@@ -1,6 +1,7 @@
 <?php
 
 use App\Exports\RekapNilaiExport;
+use App\Models\JenisPenilaian;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Tugas;
@@ -20,6 +21,9 @@ new #[Title('Rekap Nilai')] class extends Component {
     #[Url(as: 'mapel')]
     public ?int $mapelId = null;
 
+    #[Url]
+    public string $semester = '';
+
     public function mount(): void
     {
         // Langsung pilih kelas & mapel pertama supaya isi dropdown dan data di server selalu sama.
@@ -27,6 +31,10 @@ new #[Title('Rekap Nilai')] class extends Component {
 
         if (! $this->daftarMapel->contains('id', $this->mapelId)) {
             $this->mapelId = $this->daftarMapel->first()?->id;
+        }
+
+        if (! in_array($this->semester, ['ganjil', 'genap'], true)) {
+            $this->semester = Tugas::semesterBerjalan();
         }
     }
 
@@ -54,11 +62,38 @@ new #[Title('Rekap Nilai')] class extends Component {
     #[Computed]
     public function daftarTugas(): Collection
     {
-        return Kelas::find($this->kelasId)?->tugasUntukMapel($this->mapelId) ?? new Collection;
+        return Kelas::find($this->kelasId)?->tugasUntukMapel($this->mapelId, $this->semester)->load('jenisPenilaian') ?? new Collection;
+    }
+
+    /** @return Collection<int, JenisPenilaian> */
+    #[Computed]
+    public function daftarJenis(): Collection
+    {
+        return JenisPenilaian::orderBy('id')->get();
+    }
+
+    /** @return Collection<int, JenisPenilaian> jenis yang ditampilkan sebagai kolom rata-rata */
+    #[Computed]
+    public function kolomJenis(): Collection
+    {
+        return JenisPenilaian::untukRekap($this->daftarTugas);
     }
 
     /**
-     * @return array<int, array{siswa: \App\Models\Siswa, nilai: array<int, int|null>, rataRata: float|null, jumlahKosong: int}>
+     * Jenis berbobot yang belum punya kolom nilai sama sekali, penyebab nilai akhir "sementara".
+     *
+     * @return Collection<int, JenisPenilaian>
+     */
+    #[Computed]
+    public function jenisBelumAda(): Collection
+    {
+        return $this->daftarJenis->filter(
+            fn (JenisPenilaian $jenis) => $jenis->bobot > 0 && ! $this->daftarTugas->contains('jenis_penilaian_id', $jenis->id)
+        );
+    }
+
+    /**
+     * @return array<int, array{siswa: \App\Models\Siswa, nilai: array<int, int|null>, rataRataPerJenis: array<int, float|null>, nilaiAkhir: int|null, sementara: bool, jumlahKosong: int}>
      */
     #[Computed]
     public function rekap(): array
@@ -67,16 +102,17 @@ new #[Title('Rekap Nilai')] class extends Component {
     }
 
     /**
-     * Unduh rekap kelas & mapel terpilih sebagai file Excel.
+     * Unduh rekap kelas, mapel, dan semester terpilih sebagai file Excel.
      */
     public function export(): BinaryFileResponse
     {
         $kelas = Kelas::findOrFail($this->kelasId);
         $mapel = $kelas->mapel()->findOrFail($this->mapelId);
+        $semester = in_array($this->semester, ['ganjil', 'genap'], true) ? $this->semester : abort(404);
 
         return Excel::download(
-            new RekapNilaiExport($kelas, $mapel),
-            'rekap-nilai-'.Str::slug("{$kelas->nama} {$mapel->nama}").'.xlsx',
+            new RekapNilaiExport($kelas, $mapel, $semester),
+            'rekap-nilai-'.Str::slug("{$kelas->nama} {$mapel->nama} {$semester}").'.xlsx',
         );
     }
 }; ?>
@@ -84,7 +120,9 @@ new #[Title('Rekap Nilai')] class extends Component {
 <div class="flex w-full flex-1 flex-col gap-6">
     <div>
         <flux:heading size="xl" level="1">Rekap Nilai</flux:heading>
-        <flux:subheading>Rata-rata per siswa. Nilai yang belum diisi ditandai merah dan tidak ikut dihitung.</flux:subheading>
+        <flux:subheading>
+            Rata-rata per jenis dan nilai akhir per siswa. Nilai "belum" tidak ikut dihitung, nilai 0 (merah) ikut dihitung.
+        </flux:subheading>
     </div>
 
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -100,11 +138,25 @@ new #[Title('Rekap Nilai')] class extends Component {
             @endforeach
         </flux:select>
 
+        <flux:select wire:model.live="semester" label="Semester">
+            <flux:select.option value="ganjil">Ganjil</flux:select.option>
+            <flux:select.option value="genap">Genap</flux:select.option>
+        </flux:select>
+
         <flux:button wire:click="export" icon="arrow-down-tray" :disabled="$this->daftarMapel->isEmpty()">Export Excel</flux:button>
     </div>
 
     @if ($kelasId)
         @php($jumlahBelumLengkap = collect($this->rekap)->where('jumlahKosong', '>', 0)->count())
+        @php($totalBobot = $this->daftarJenis->sum('bobot'))
+
+        @if ($totalBobot !== 100)
+            <flux:callout variant="warning" icon="exclamation-triangle" heading="Total bobot jenis penilaian {{ $totalBobot }}%, seharusnya 100%.">
+                <flux:callout.text>
+                    Atur di <flux:link :href="route('nilai.jenis')" wire:navigate>halaman Jenis Penilaian</flux:link>.
+                </flux:callout.text>
+            </flux:callout>
+        @endif
 
         @if ($this->daftarMapel->isEmpty())
             <flux:callout variant="warning" icon="exclamation-triangle" heading="Kelas ini belum punya mapel.">
@@ -114,10 +166,18 @@ new #[Title('Rekap Nilai')] class extends Component {
             </flux:callout>
         @elseif ($this->daftarTugas->isEmpty())
             <flux:callout icon="information-circle" heading="Belum ada kolom tugas untuk pilihan ini." />
-        @elseif ($jumlahBelumLengkap > 0)
-            <flux:callout variant="warning" icon="exclamation-triangle" heading="{{ $jumlahBelumLengkap }} siswa belum lengkap nilainya." />
         @else
-            <flux:callout variant="success" icon="check-circle" heading="Semua siswa sudah lengkap nilainya." />
+            @if ($this->jenisBelumAda->isNotEmpty())
+                <flux:callout icon="information-circle" heading="Belum ada kolom nilai untuk: {{ $this->jenisBelumAda->pluck('nama')->join(', ') }}.">
+                    <flux:callout.text>Nilai akhir masih sementara, dihitung dari jenis yang sudah ada.</flux:callout.text>
+                </flux:callout>
+            @endif
+
+            @if ($jumlahBelumLengkap > 0)
+                <flux:callout variant="warning" icon="exclamation-triangle" heading="{{ $jumlahBelumLengkap }} siswa masih punya nilai yang belum dikumpulkan." />
+            @else
+                <flux:callout variant="success" icon="check-circle" heading="Semua siswa sudah lengkap nilainya." />
+            @endif
         @endif
 
         <flux:table>
@@ -125,9 +185,22 @@ new #[Title('Rekap Nilai')] class extends Component {
                 <flux:table.column>No</flux:table.column>
                 <flux:table.column>Nama</flux:table.column>
                 @foreach ($this->daftarTugas as $tugas)
-                    <flux:table.column wire:key="kolom-{{ $tugas->id }}" align="center">{{ $tugas->judul }}</flux:table.column>
+                    <flux:table.column wire:key="kolom-{{ $tugas->id }}" align="center">
+                        <div>
+                            {{ $tugas->judul }}
+                            <div class="text-xs font-normal text-zinc-500 dark:text-zinc-400">{{ $tugas->jenisPenilaian->nama }}</div>
+                        </div>
+                    </flux:table.column>
                 @endforeach
-                <flux:table.column align="center">Rata-rata</flux:table.column>
+                @foreach ($this->kolomJenis as $jenis)
+                    <flux:table.column wire:key="jenis-{{ $jenis->id }}" align="center">
+                        <div>
+                            Rata-rata {{ $jenis->nama }}
+                            <div class="text-xs font-normal text-zinc-500 dark:text-zinc-400">bobot {{ $jenis->bobot }}%</div>
+                        </div>
+                    </flux:table.column>
+                @endforeach
+                <flux:table.column align="center">Nilai Akhir</flux:table.column>
                 <flux:table.column>Keterangan</flux:table.column>
             </flux:table.columns>
 
@@ -139,22 +212,39 @@ new #[Title('Rekap Nilai')] class extends Component {
                         @foreach ($baris['nilai'] as $tugasId => $angka)
                             <flux:table.cell wire:key="nilai-{{ $baris['siswa']->id }}-{{ $tugasId }}" align="center">
                                 @if ($angka === null)
-                                    <flux:badge color="red" size="sm">kosong</flux:badge>
+                                    <flux:badge color="amber" size="sm">belum</flux:badge>
+                                @elseif ($angka === 0)
+                                    <span class="font-semibold text-red-600 dark:text-red-400">0</span>
                                 @else
                                     {{ $angka }}
                                 @endif
                             </flux:table.cell>
                         @endforeach
-                        <flux:table.cell align="center" variant="strong">{{ $baris['rataRata'] ?? '-' }}</flux:table.cell>
+                        @foreach ($this->kolomJenis as $jenis)
+                            @php($rataRata = $baris['rataRataPerJenis'][$jenis->id])
+                            <flux:table.cell wire:key="rata-{{ $baris['siswa']->id }}-{{ $jenis->id }}" align="center">
+                                @if ($rataRata === null)
+                                    <flux:badge color="amber" size="sm">belum</flux:badge>
+                                @else
+                                    <span @class(['font-semibold text-red-600 dark:text-red-400' => $rataRata == 0])>{{ $rataRata }}</span>
+                                @endif
+                            </flux:table.cell>
+                        @endforeach
+                        <flux:table.cell align="center" variant="strong">{{ $baris['nilaiAkhir'] ?? '-' }}</flux:table.cell>
                         <flux:table.cell>
-                            @if ($baris['jumlahKosong'] > 0)
-                                <flux:badge color="red" size="sm">{{ $baris['jumlahKosong'] }} nilai kosong</flux:badge>
-                            @endif
+                            <div class="flex flex-wrap gap-1">
+                                @if ($baris['sementara'])
+                                    <flux:badge color="sky" size="sm">sementara</flux:badge>
+                                @endif
+                                @if ($baris['jumlahKosong'] > 0)
+                                    <flux:badge color="amber" size="sm">{{ $baris['jumlahKosong'] }} belum</flux:badge>
+                                @endif
+                            </div>
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="{{ $this->daftarTugas->count() + 4 }}" class="text-center">Kelas ini belum punya siswa.</flux:table.cell>
+                        <flux:table.cell colspan="{{ $this->daftarTugas->count() + $this->kolomJenis->count() + 4 }}" class="text-center">Kelas ini belum punya siswa.</flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
