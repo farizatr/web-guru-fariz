@@ -51,11 +51,22 @@
             </div>
         </form>
 
+        <form method="POST" action="{{ route('kelas.siswa.store', $kelas) }}" class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+            @csrf
+            <flux:heading level="2">Tambah Siswa</flux:heading>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <flux:input name="nis" label="NIS (opsional)" :value="old('nis')" />
+                <flux:input name="nama" label="Nama" :value="old('nama')" required />
+                <flux:button type="submit" variant="primary" icon="plus">Tambah</flux:button>
+            </div>
+        </form>
+
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>No</flux:table.column>
                 <flux:table.column>NIS</flux:table.column>
                 <flux:table.column>Nama</flux:table.column>
+                <flux:table.column></flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
@@ -64,10 +75,17 @@
                         <flux:table.cell>{{ $loop->iteration }}</flux:table.cell>
                         <flux:table.cell>{{ $siswa->nis ?? '-' }}</flux:table.cell>
                         <flux:table.cell variant="strong">{{ $siswa->nama }}</flux:table.cell>
+                        <flux:table.cell align="end">
+                            <form method="POST" action="{{ route('kelas.siswa.destroy', [$kelas, $siswa]) }}" onsubmit="return confirm(@js("Hapus siswa {$siswa->nama} dari kelas ini?"))">
+                                @csrf
+                                @method('DELETE')
+                                <flux:button type="submit" variant="ghost" size="sm" icon="trash" aria-label="Hapus {{ $siswa->nama }}" />
+                            </form>
+                        </flux:table.cell>
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="3" class="text-center">Belum ada siswa. Import dari file Excel lewat form di atas.</flux:table.cell>
+                        <flux:table.cell colspan="4" class="text-center">Belum ada siswa. Tambahkan lewat form di atas atau import dari Excel.</flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

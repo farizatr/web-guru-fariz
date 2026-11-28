@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\KelasController;
+use App\Http\Controllers\SiswaController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -17,6 +18,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->parameters(['kelas' => 'kelas']);
     Route::post('kelas/{kelas}/import-siswa', [KelasController::class, 'importSiswa'])->name('kelas.import-siswa');
     Route::put('kelas/{kelas}/mapel', [KelasController::class, 'updateMapel'])->name('kelas.update-mapel');
+
+    Route::resource('kelas.siswa', SiswaController::class)
+        ->only(['store', 'destroy'])
+        ->parameters(['kelas' => 'kelas', 'siswa' => 'siswa']);
 
     Route::livewire('nilai', 'pages::nilai.input')->name('nilai.input');
     Route::livewire('nilai/rekap', 'pages::nilai.rekap')->name('nilai.rekap');
