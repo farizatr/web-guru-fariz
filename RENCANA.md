@@ -71,6 +71,9 @@
     - Tautan aslinya <a> di sel panah (Tab + Enter, wire:navigate); klik di bagian lain baris meneruskan ke tautan itu, kecuali klik pada tombol/isian di dalam baris.
     - Kolom pertama tabel yang memakai baris ini (dan tabel input nilai) diberi padding kiri 0,75rem supaya garis aksen tidak menimpa teks.
   - Sorotan baris yang sedang diisi di input nilai: class .baris-isian (gaya di app.css).
+- GitHub: repo farizatr/web-guru-fariz (public). CI (.github/workflows/tests.yml, `composer ci:check`) menjalankan pint --test, phpstan (level 7), dan test.
+  - 2026-12-15: CI diperbaiki. 7 migration lama hanya dirapikan formatnya oleh pint (dengan izin; token PHP terbukti identik, isi tidak berubah). Tipe relasi model dilengkapi untuk PHPStan.
+  - Trait ProfileValidationRules dikecualikan dari cek trait.unused di phpstan.neon karena dipakai di halaman Livewire (resources/views), yang tidak dianalisis PHPStan.
 
 ## Aturan kerja
 - Kerjakan satu bagian, jelaskan apa yang dibuat, lalu tunggu konfirmasi saya sebelum lanjut.
@@ -78,6 +81,7 @@
 - JANGAN PERNAH menjalankan perintah yang mengosongkan database asli (migrate:fresh, migrate:refresh, migrate:reset, db:wipe). Data di database adalah nilai siswa sungguhan.
 - Test harus memakai database terpisah. Cek phpunit.xml sebelum menjalankan test.
 - Sertakan test untuk logika penting.
+- Sebelum push, jalankan yang sama dengan CI: vendor/bin/pint --test, vendor/bin/phpstan analyse --memory-limit=1G, php artisan test.
 
 ## Rencana berikutnya (belum dikerjakan)
 - Navigasi keyboard di input nilai: Enter/panah bawah pindah ke siswa berikutnya.

@@ -22,8 +22,8 @@ class RekapNilaiCetakController extends Controller
             'semester' => ['required', Rule::in(['ganjil', 'genap'])],
         ]);
 
-        $kelas = Kelas::findOrFail($validated['kelas']);
-        $mapel = $kelas->mapel()->findOrFail($validated['mapel']);
+        $kelas = Kelas::findOrFail($request->integer('kelas'));
+        $mapel = $kelas->mapel()->findOrFail($request->integer('mapel'));
         $semester = Str::ucfirst($validated['semester']);
         $daftarTugas = $kelas->tugasUntukMapel($mapel->id, $validated['semester'])->load('jenisPenilaian');
 
@@ -35,7 +35,7 @@ class RekapNilaiCetakController extends Controller
             'kolomJenis' => JenisPenilaian::untukRekap($daftarTugas),
             'rekap' => $kelas->rekapNilai($daftarTugas),
             'guru' => $request->user(),
-            'tanggalCetak' => now()->locale('id')->translatedFormat('j F Y'),
+            'tanggalCetak' => now()->settings(['locale' => 'id'])->translatedFormat('j F Y'),
             // Dipakai browser sebagai nama file saat "Save as PDF"
             'judulDokumen' => collect(['Rekap_Nilai', $kelas->nama, $mapel->nama, $semester])
                 ->map(fn (string $bagian) => trim(preg_replace('/[^A-Za-z0-9]+/', '_', $bagian), '_'))

@@ -18,13 +18,21 @@ class Nilai extends Model
         ];
     }
 
-    // Satu nilai milik satu tugas
+    /**
+     * Satu nilai milik satu tugas
+     *
+     * @return BelongsTo<Tugas, $this>
+     */
     public function tugas(): BelongsTo
     {
         return $this->belongsTo(Tugas::class);
     }
 
-    // Satu nilai milik satu siswa
+    /**
+     * Satu nilai milik satu siswa
+     *
+     * @return BelongsTo<Siswa, $this>
+     */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);

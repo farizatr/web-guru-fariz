@@ -33,7 +33,11 @@ class JenisPenilaian extends Model
         )->values();
     }
 
-    // Satu jenis dipakai oleh banyak kolom nilai (tugas)
+    /**
+     * Satu jenis dipakai oleh banyak kolom nilai (tugas)
+     *
+     * @return HasMany<Tugas, $this>
+     */
     public function tugas(): HasMany
     {
         return $this->hasMany(Tugas::class);

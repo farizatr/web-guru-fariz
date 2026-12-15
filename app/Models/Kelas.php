@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\KelasFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Kelas extends Model
 {
+    /** @use HasFactory<KelasFactory> */
     use HasFactory, SoftDeletes;
 
     protected $table = 'kelas';
@@ -27,19 +29,31 @@ class Kelas extends Model
         return $tahunMulai.'/'.($tahunMulai + 1);
     }
 
-    // Satu kelas punya banyak siswa
+    /**
+     * Satu kelas punya banyak siswa
+     *
+     * @return HasMany<Siswa, $this>
+     */
     public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class);
     }
 
-    // Satu kelas diajar beberapa mapel (lewat tabel kelas_mapel)
+    /**
+     * Satu kelas diajar beberapa mapel (lewat tabel kelas_mapel)
+     *
+     * @return BelongsToMany<Mapel, $this>
+     */
     public function mapel(): BelongsToMany
     {
         return $this->belongsToMany(Mapel::class, 'kelas_mapel');
     }
 
-    // Satu kelas punya banyak tugas
+    /**
+     * Satu kelas punya banyak tugas
+     *
+     * @return HasMany<Tugas, $this>
+     */
     public function tugas(): HasMany
     {
         return $this->hasMany(Tugas::class);

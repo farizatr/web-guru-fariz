@@ -11,7 +11,11 @@ class Mapel extends Model
 
     protected $fillable = ['nama'];
 
-    // Satu mapel punya banyak tugas
+    /**
+     * Satu mapel punya banyak tugas
+     *
+     * @return HasMany<Tugas, $this>
+     */
     public function tugas(): HasMany
     {
         return $this->hasMany(Tugas::class);
