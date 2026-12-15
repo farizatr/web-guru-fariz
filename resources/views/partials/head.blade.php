@@ -12,4 +12,17 @@
 @fonts
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+{{-- Mode gelap sebagai default untuk browser yang belum pernah memilih (Flux sendiri default "system").
+     Hanya sekali per browser (ada penanda), supaya pilihan "System" di Settings > Appearance tetap dihormati:
+     Flux menghapus flux.appearance saat memilih System. --}}
+<script>
+    try {
+        if (! localStorage.getItem('flux.appearance.default-gelap')) {
+            if (! localStorage.getItem('flux.appearance')) {
+                localStorage.setItem('flux.appearance', 'dark');
+            }
+            localStorage.setItem('flux.appearance.default-gelap', '1');
+        }
+    } catch {}
+</script>
 @fluxAppearance

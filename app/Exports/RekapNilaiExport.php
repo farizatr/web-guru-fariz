@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\JenisPenilaian;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Tugas;
@@ -18,7 +19,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * Rekap nilai satu kelas untuk satu mapel, isinya sama dengan halaman Rekap Nilai.
+ * Rekap nilai satu kelas untuk satu mapel dan semester, isinya sama dengan halaman Rekap Nilai.
  *
  * WithStrictNullComparison: tanpa ini, nilai 0 ikut dianggap kosong.
  */
@@ -27,9 +28,13 @@ class RekapNilaiExport extends DefaultValueBinder implements FromArray, ShouldAu
     /** @var Collection<int, Tugas> */
     private Collection $daftarTugas;
 
-    public function __construct(public Kelas $kelas, public Mapel $mapel)
+    /** @var Collection<int, JenisPenilaian> */
+    private Collection $kolomJenis;
+
+    public function __construct(public Kelas $kelas, public Mapel $mapel, public string $semester)
     {
-        $this->daftarTugas = $kelas->tugasUntukMapel($mapel->id);
+        $this->daftarTugas = $kelas->tugasUntukMapel($mapel->id, $semester);
+        $this->kolomJenis = JenisPenilaian::untukRekap($this->daftarTugas);
     }
 
     /**
@@ -37,11 +42,19 @@ class RekapNilaiExport extends DefaultValueBinder implements FromArray, ShouldAu
      */
     public function headings(): array
     {
-        return ['No', 'NIS', 'Nama', ...$this->daftarTugas->pluck('judul'), 'Rata-rata', 'Keterangan'];
+        return [
+            'No',
+            'NIS',
+            'Nama',
+            ...$this->daftarTugas->pluck('judul'),
+            ...$this->kolomJenis->map(fn (JenisPenilaian $jenis) => "Rata-rata {$jenis->nama} ({$jenis->bobot}%)"),
+            'Nilai Akhir',
+            'Keterangan',
+        ];
     }
 
     /**
-     * Nilai kosong dibiarkan sebagai sel kosong, dan dijelaskan di kolom Keterangan.
+     * Nilai kosong (belum mengumpulkan) dibiarkan sebagai sel kosong, dan dijelaskan di kolom Keterangan.
      *
      * @return array<int, array<int, mixed>>
      */
@@ -54,8 +67,12 @@ class RekapNilaiExport extends DefaultValueBinder implements FromArray, ShouldAu
                 $baris['siswa']->nis,
                 $baris['siswa']->nama,
                 ...array_values($baris['nilai']),
-                $baris['rataRata'],
-                $baris['jumlahKosong'] > 0 ? "{$baris['jumlahKosong']} nilai kosong" : null,
+                ...$this->kolomJenis->map(fn (JenisPenilaian $jenis) => $baris['rataRataPerJenis'][$jenis->id]),
+                $baris['nilaiAkhir'],
+                collect([
+                    $baris['sementara'] ? 'sementara' : null,
+                    $baris['jumlahKosong'] > 0 ? "{$baris['jumlahKosong']} nilai kosong" : null,
+                ])->filter()->join(', ') ?: null,
             ])
             ->all();
     }

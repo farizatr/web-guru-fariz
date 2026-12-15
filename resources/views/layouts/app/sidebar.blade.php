@@ -7,6 +7,7 @@
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                <x-tombol-mode class="max-lg:hidden" />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
@@ -23,6 +24,12 @@
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="chart-bar" :href="route('nilai.rekap')" :current="request()->routeIs('nilai.rekap')" wire:navigate>
                         Rekap Nilai
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="scale" :href="route('nilai.jenis')" :current="request()->routeIs('nilai.jenis')" wire:navigate>
+                        Jenis Penilaian
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="identification" :href="route('identitas.edit')" :current="request()->routeIs('identitas.edit')" wire:navigate>
+                        Identitas
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
@@ -47,6 +54,8 @@
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
             <flux:spacer />
+
+            <x-tombol-mode />
 
             <flux:dropdown position="top" align="end">
                 <flux:profile

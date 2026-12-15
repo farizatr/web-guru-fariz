@@ -21,20 +21,19 @@
                 <flux:table.column>Nama Kelas</flux:table.column>
                 <flux:table.column>Tahun Ajaran</flux:table.column>
                 <flux:table.column>Jumlah Siswa</flux:table.column>
+                <flux:table.column></flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
                 @forelse ($daftarKelas as $kelas)
-                    <flux:table.row :key="$kelas->id">
-                        <flux:table.cell variant="strong">
-                            <flux:link :href="route('kelas.show', $kelas)" wire:navigate>{{ $kelas->nama }}</flux:link>
-                        </flux:table.cell>
+                    <x-baris-tautan :href="route('kelas.show', $kelas)" :label="'Buka kelas '.$kelas->nama.' ('.$kelas->tahun_ajaran.')'" wire:key="kelas-{{ $kelas->id }}">
+                        <flux:table.cell variant="strong">{{ $kelas->nama }}</flux:table.cell>
                         <flux:table.cell>{{ $kelas->tahun_ajaran }}</flux:table.cell>
                         <flux:table.cell>{{ $kelas->siswa_count }}</flux:table.cell>
-                    </flux:table.row>
+                    </x-baris-tautan>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="3" class="text-center">Belum ada kelas. Tambahkan lewat form di atas.</flux:table.cell>
+                        <flux:table.cell colspan="4" class="text-center">Belum ada kelas. Tambahkan lewat form di atas.</flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

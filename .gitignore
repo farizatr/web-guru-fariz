@@ -38,3 +38,6 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Backup database berisi data asli (siswa, nilai, akun): jangan pernah di-commit
+*.sql

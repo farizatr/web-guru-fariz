@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JenisPenilaian;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Nilai;
@@ -39,6 +40,7 @@ test('hapus siswa memakai soft delete sehingga nilainya tetap tersimpan', functi
     $tugas = Tugas::create([
         'kelas_id' => $this->kelas->id,
         'mapel_id' => Mapel::create(['nama' => 'DPK 1'])->id,
+        'jenis_penilaian_id' => JenisPenilaian::where('nama', 'Tugas')->value('id'),
         'judul' => 'Tugas 1',
         'tanggal' => '2026-11-26',
     ]);

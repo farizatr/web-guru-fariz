@@ -23,16 +23,19 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Warna aksen: Hijau PGRI. Dipakai Flux untuk tombol utama, menu aktif, link, checkbox/radio, progress, focus ring.
+       Kontras WCAG AA: putih di atas #15803D 5,02:1; #15803D di latar putih 5,02:1. */
+    --color-accent: #15803D;
+    --color-accent-content: #15803D;
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
+    /* Kontras WCAG AA: #06210F di atas #34C26A 7,36:1; #34C26A di latar zinc-800 6,54:1 dan zinc-900 7,74:1. */
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #34C26A;
+        --color-accent-content: #34C26A;
+        --color-accent-foreground: #06210F;
     }
 }
 
@@ -53,6 +56,62 @@
 
 [data-flux-label] {
     @apply  !mb-0 !leading-tight;
+}
+
+/* Flux tidak memberi padding kiri di kolom pertama; tanpa ini garis aksen 3px menimpa teks. Header ikut supaya tetap sejajar. */
+table:has(.baris-tautan, .baris-isian) :is(th, td):first-child {
+    padding-inline-start: 0.75rem;
+}
+
+/* Baris input nilai yang sedang diisi (kotak nilainya fokus) */
+.baris-isian:focus-within {
+    background-color: color-mix(in oklab, var(--color-accent) 10%, transparent);
+
+    & > td:first-child {
+        box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+}
+
+/* Baris tabel daftar yang bisa diklik (components/baris-tautan.blade.php). Fokus keyboard (Tab) = sama dengan hover. */
+.baris-tautan {
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.baris-tautan > td:first-child {
+    transition: box-shadow 150ms ease;
+}
+
+.baris-tautan-panah {
+    /* margin kanan menampung geseran 3px, supaya tidak muncul scrollbar horizontal */
+    margin-inline-end: 0.25rem;
+    color: var(--color-zinc-400);
+    outline: none;
+    transition: color 150ms ease, transform 150ms ease;
+}
+
+.baris-tautan:is(:hover, :has(.baris-tautan-panah:focus-visible)) {
+    background-color: color-mix(in oklab, var(--color-zinc-800) 5%, transparent);
+
+    /* Garis aksen kiri lewat box-shadow inset, jadi lebar kolom tidak bergeser */
+    & > td:first-child {
+        box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+
+    & .baris-tautan-panah {
+        color: var(--color-accent-content);
+        transform: translateX(3px);
+    }
+}
+
+.dark .baris-tautan:is(:hover, :has(.baris-tautan-panah:focus-visible)) {
+    background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .baris-tautan .baris-tautan-panah {
+        transform: none !important;
+    }
 }
 
 input:focus[data-flux-control],
