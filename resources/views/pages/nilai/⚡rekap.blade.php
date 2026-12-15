@@ -144,6 +144,10 @@ new #[Title('Rekap Nilai')] class extends Component {
         </flux:select>
 
         <flux:button wire:click="export" icon="arrow-down-tray" :disabled="$this->daftarMapel->isEmpty()">Export Excel</flux:button>
+
+        @if ($this->daftarMapel->isNotEmpty())
+            <flux:button :href="route('nilai.rekap.cetak', ['kelas' => $kelasId, 'mapel' => $mapelId, 'semester' => $semester])" target="_blank" icon="printer">Cetak</flux:button>
+        @endif
     </div>
 
     @if ($kelasId)

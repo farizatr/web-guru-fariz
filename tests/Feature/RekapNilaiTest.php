@@ -194,3 +194,77 @@ test('kelas pertama dan mapel pertamanya langsung terpilih saat halaman dibuka',
     $komponen->set('kelasId', $kelasLain->id)->assertSet('mapelId', $metamesta->id);
     expect($komponen->instance()->daftarMapel->pluck('nama')->all())->toBe(['Metamesta']);
 });
+
+test('tamu tidak bisa membuka halaman cetak rekap', function () {
+    auth()->logout();
+
+    $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $this->dpk->id, 'semester' => 'ganjil']))
+        ->assertRedirect(route('login'));
+});
+
+test('halaman cetak berisi data kelas, mapel, dan semester terpilih saja', function () {
+    ($this->buatTugas)('Tugas Genap', $this->dpk, semester: 'genap');
+
+    $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $this->dpk->id, 'semester' => 'ganjil']))
+        ->assertOk()
+        ->assertSee('<title>Rekap_Nilai_X_PPLG_1_DPK_1_Ganjil</title>', false)
+        ->assertSeeInOrder(['Mata Pelajaran', 'DPK 1', 'Kelas', 'X PPLG 1', 'Jumlah Siswa', '2'])
+        ->assertSeeInOrder(['Tugas 1', 'UH 1', 'Ani', 'Budi'])
+        ->assertDontSee('Tugas BD')
+        ->assertDontSee('Tugas Genap');
+});
+
+test('halaman cetak menolak mapel yang tidak diajarkan di kelas itu', function () {
+    $mapelLain = Mapel::create(['nama' => 'Metamesta']);
+
+    $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $mapelLain->id, 'semester' => 'ganjil']))
+        ->assertNotFound();
+});
+
+test('halaman cetak menampilkan nilai kosong sebagai strip, nilai 0 sebagai 0, dan menandai nilai akhir sementara', function () {
+    $this->travelTo('2026-08-17');
+    Nilai::where('tugas_id', $this->tugas1->id)->where('siswa_id', $this->budi->id)->update(['nilai' => 0]);
+
+    $html = $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $this->dpk->id, 'semester' => 'ganjil']))
+        ->assertOk()
+        ->getContent();
+    $selBaris = function (string $nama) use ($html): array {
+        preg_match_all('/<td[^>]*>(.*?)<\/td>/s', Str::betweenFirst($html, ">{$nama}</td>", '</tr>'), $sel);
+
+        return array_map(fn (string $isi) => trim(strip_tags($isi)), $sel[1]);
+    };
+
+    // Kolom: Tugas 1, UH 1, rata-rata Tugas, Ulangan Harian, UTS, UAS, Nilai Akhir
+    expect($selBaris('Ani'))->toBe(['90', '-', '90', '-', '-', '-', '90*'])
+        // (0×30 + 85×30) / 60 = 42,5 dibulatkan 43
+        ->and($selBaris('Budi'))->toBe(['0', '85', '0', '85', '-', '-', '43*'])
+        ->and($html)->toContain('* Nilai akhir sementara')
+        ->toContain('Pemalang, 17 Agustus 2026');
+});
+
+test('guru pengampu di halaman cetak memakai nama lengkap dari identitas, cadangannya nama akun', function (?string $namaLengkap, string $yangTampil) {
+    auth()->user()->update(['name' => 'fariz', 'nama_lengkap' => $namaLengkap]);
+
+    $html = $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $this->dpk->id, 'semester' => 'ganjil']))
+        ->assertOk()
+        ->assertSee('id="guru-pengampu" value="'.$yangTampil.'"', false)
+        ->getContent();
+
+    // Kotak info dan blok tanda tangan
+    expect(substr_count($html, "data-guru-pengampu>{$yangTampil}<"))->toBe(2);
+})->with([
+    'identitas sudah diisi' => ['Budi Santoso, S.Kom.', 'Budi Santoso, S.Kom.'],
+    'identitas belum diisi' => [null, 'fariz'],
+]);
+
+test('nip guru di halaman cetak terisi dari identitas, kosong tampil titik-titik', function (?string $nip, string $nilaiIsian, string $yangTampil) {
+    auth()->user()->update(['nip' => $nip]);
+
+    $this->get(route('nilai.rekap.cetak', ['kelas' => $this->kelas->id, 'mapel' => $this->dpk->id, 'semester' => 'ganjil']))
+        ->assertOk()
+        ->assertSee('id="nip-guru" class="pendek" value="'.$nilaiIsian.'"', false)
+        ->assertSee("NIP. <span data-nip-guru>{$yangTampil}</span>", false);
+})->with([
+    'identitas sudah diisi' => ['198001012005011001', '198001012005011001', '198001012005011001'],
+    'identitas belum diisi' => [null, '', '..............................'],
+]);

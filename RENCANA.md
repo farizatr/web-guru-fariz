@@ -41,6 +41,22 @@
   - Kartu 3: jumlah nilai kosong semester berjalan = nilai null + siswa yang belum punya nilai sama sekali. Kuning kalau lebih dari 0.
   - Panel: 10 kolom nilai terbaru (semua semester) dengan jumlah siswa sudah dinilai / total siswa, progress bar, dan tombol "Isi nilai" ke halaman input kolom itu. Kalau belum ada kolom: pesan + tombol "Buat kolom nilai".
   - Nilai 0 dihitung sudah dinilai, hanya null yang belum. Siswa yang dihapus tidak dihitung.
+- Cetak rekap lewat dialog Print browser (preview, "Save as PDF", atau langsung ke printer). Package dompdf sudah dihapus.
+  - Tombol "Cetak" di halaman rekap (sebelah Export Excel) membuka tab baru memakai kelas, mapel, semester yang aktif.
+  - Route GET /nilai/rekap/cetak?kelas=&mapel=&semester= (nama nilai.rekap.cetak, RekapNilaiCetakController), hanya setelah login. Mapel yang tidak diajarkan di kelas itu ditolak (404).
+  - View resources/views/nilai/cetak-rekap.blade.php: HTML terpisah tanpa layout dashboard, CSS biasa. Susunan: kop (public/images/kop-sekolah.png), judul + semester + tahun ajaran kelas, kotak info, tabel, keterangan *, tanda tangan.
+  - <title> = Rekap_Nilai_<Kelas>_<Mapel>_<Semester> supaya nama file "Save as PDF" rapi.
+  - Bagian atas (tidak ikut tercetak): pilihan kertas A4 Mendatar (default) / Tegak, tombol "Cetak / Simpan PDF", tombol "Tutup". Dialog Print terbuka otomatis setelah halaman dan kop selesai dimuat.
+  - @page margin 0 supaya tanggal/judul/URL bawaan browser tidak tercetak. Jarak 12mm: kiri-kanan lewat padding body, atas-bawah lewat baris kosong di thead/tfoot tabel pembungkus (diulang di setiap halaman).
+  - print-color-adjust: exact supaya warna header tabel tetap tercetak. Header tabel diulang tiap halaman, baris tidak terpotong.
+  - Keterangan * dan tanda tangan adalah baris terakhir tabel nilai (break-before: avoid). Cara ini dipakai karena div biasa dengan break-inside: avoid tetap terpotong di Chrome. Sudah dicek di Chrome untuk 5-60 siswa, tegak dan mendatar: tanda tangan selalu utuh dan selalu bersama minimal 1 baris siswa.
+  - Tabel: urutan siswa sama dengan rekap. Nilai null tampil "-", 0 tampil "0". Nilai akhir sementara diberi *. Nama dan NIS tidak dilipat.
+  - Guru Pengampu (kotak info dan tanda tangan) = nama lengkap dari Identitas; kalau belum diisi, nama akun.
+  - Toolbar punya kolom "Guru Pengampu" dan "NIP" untuk mengganti nama/NIP guru khusus cetakan itu (tidak disimpan ke Identitas), misalnya mencetak untuk guru lain.
+    - Nama dikosongkan = kembali ke nama dari Identitas. NIP dikosongkan = titik-titik (bukan kembali ke NIP sendiri, karena guru lain bisa tanpa NIP).
+- Halaman Identitas (/settings/identitas, menu "Identitas" di sidebar dan di Pengaturan): nama guru + gelar, NIP guru, nama dan NIP kepala sekolah/waka kurikulum, kota (wajib, default Pemalang).
+  - Disimpan di tabel users (kolom nama_lengkap, nip, nama_kepala_sekolah, nip_kepala_sekolah, kota) karena hanya 1 akun.
+  - Isian kosong disimpan null: di halaman cetak tampil titik-titik. Nama guru kosong memakai nama akun.
 
 ## Aturan kerja
 - Kerjakan satu bagian, jelaskan apa yang dibuat, lalu tunggu konfirmasi saya sebelum lanjut.

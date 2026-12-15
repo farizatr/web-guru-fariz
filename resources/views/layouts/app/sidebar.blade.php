@@ -27,6 +27,9 @@
                     <flux:sidebar.item icon="scale" :href="route('nilai.jenis')" :current="request()->routeIs('nilai.jenis')" wire:navigate>
                         Jenis Penilaian
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="identification" :href="route('identitas.edit')" :current="request()->routeIs('identitas.edit')" wire:navigate>
+                        Identitas
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

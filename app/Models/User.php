@@ -14,6 +14,11 @@ use Illuminate\Support\Str;
 /**
  * @property int $id
  * @property string $name
+ * @property string|null $nama_lengkap nama beserta gelar, untuk tanda tangan cetak rekap
+ * @property string|null $nip
+ * @property string|null $nama_kepala_sekolah
+ * @property string|null $nip_kepala_sekolah
+ * @property string $kota
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -24,12 +29,21 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'nama_lengkap', 'nip', 'nama_kepala_sekolah', 'nip_kepala_sekolah', 'kota'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Sama dengan default kolom di database, supaya model baru juga langsung punya kota.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'kota' => 'Pemalang',
+    ];
 
     /**
      * Get the attributes that should be cast.
