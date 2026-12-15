@@ -22,7 +22,7 @@
                 <div class="flex flex-wrap gap-x-6 gap-y-2">
                     @foreach ($daftarMapel as $mapel)
                         <label class="flex items-center gap-2 text-sm">
-                            <input type="checkbox" name="mapel_ids[]" value="{{ $mapel->id }}" @checked(in_array($mapel->id, $mapelKelas)) class="size-4 rounded accent-zinc-800 dark:accent-white">
+                            <input type="checkbox" name="mapel_ids[]" value="{{ $mapel->id }}" @checked(in_array($mapel->id, $mapelKelas)) class="size-4 rounded accent-accent">
                             {{ $mapel->nama }}
                         </label>
                     @endforeach

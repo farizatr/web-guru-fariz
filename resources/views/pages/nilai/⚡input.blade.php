@@ -308,7 +308,8 @@ new #[Title('Input Nilai')] class extends Component {
 
                 <flux:table.rows>
                     @forelse ($this->siswa as $siswa)
-                        <flux:table.row wire:key="siswa-{{ $siswa->id }}">
+                        {{-- baris-isian: sorotan warna aksen saat kotak nilainya fokus (gaya di resources/css/app.css) --}}
+                        <flux:table.row wire:key="siswa-{{ $siswa->id }}" class="baris-isian">
                             <flux:table.cell>{{ $loop->iteration }}</flux:table.cell>
                             <flux:table.cell>{{ $siswa->nis ?? '-' }}</flux:table.cell>
                             <flux:table.cell variant="strong">{{ $siswa->nama }}</flux:table.cell>

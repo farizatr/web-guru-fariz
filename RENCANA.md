@@ -39,7 +39,7 @@
   - Kartu 1: jumlah kelas dan siswa aktif (kelas tahun ajaran berjalan, siswa yang tidak dihapus).
   - Kartu 2: jumlah kolom nilai semester berjalan (kelas tahun ajaran berjalan).
   - Kartu 3: jumlah nilai kosong semester berjalan = nilai null + siswa yang belum punya nilai sama sekali. Kuning kalau lebih dari 0.
-  - Panel: 10 kolom nilai terbaru (semua semester) dengan jumlah siswa sudah dinilai / total siswa, progress bar, dan tombol "Isi nilai" ke halaman input kolom itu. Kalau belum ada kolom: pesan + tombol "Buat kolom nilai".
+  - Panel: 10 kolom nilai terbaru (semua semester) dengan jumlah siswa sudah dinilai / total siswa, progress bar; klik barisnya membuka halaman input kolom itu (dulu tombol "Isi nilai"). Kalau belum ada kolom: pesan + tombol "Buat kolom nilai".
   - Nilai 0 dihitung sudah dinilai, hanya null yang belum. Siswa yang dihapus tidak dihitung.
 - Cetak rekap lewat dialog Print browser (preview, "Save as PDF", atau langsung ke printer). Package dompdf sudah dihapus.
   - Tombol "Cetak" di halaman rekap (sebelah Export Excel) membuka tab baru memakai kelas, mapel, semester yang aktif.
@@ -57,6 +57,20 @@
 - Halaman Identitas (/settings/identitas, menu "Identitas" di sidebar dan di Pengaturan): nama guru + gelar, NIP guru, nama dan NIP kepala sekolah/waka kurikulum, kota (wajib, default Pemalang).
   - Disimpan di tabel users (kolom nama_lengkap, nip, nama_kepala_sekolah, nip_kepala_sekolah, kota) karena hanya 1 akun.
   - Isian kosong disimpan null: di halaman cetak tampil titik-titik. Nama guru kosong memakai nama akun.
+- Tampilan (hanya tampilan, logika dan data tidak diubah):
+  - Warna aksen Hijau PGRI lewat variabel Flux --color-accent* di resources/css/app.css (satu-satunya tempat kode warna aksen).
+    - Terang: #15803D, teks di atasnya putih. Gelap: #34C26A, teks di atasnya #06210F. Semua lolos WCAG AA (paling rendah 4,81:1 untuk menu aktif di sidebar terang).
+    - Dipakai: tombol utama, menu sidebar aktif, link, focus ring, checkbox/radio (termasuk checkbox mapel di halaman kelas), progress bar dashboard yang 100%, sorotan baris yang sedang diisi di input nilai, baris tabel daftar saat hover/fokus.
+  - Warna status tetap: nilai kosong kuning, nilai 0 merah, angka biasa warna teks normal (tidak pernah hijau). Progress bar dashboard yang belum 100% tetap kuning.
+  - Mode gelap default: skrip kecil di partials/head.blade.php mengisi flux.appearance = dark sekali per browser (penanda flux.appearance.default-gelap), supaya pilihan "System" tetap dihormati.
+  - Tombol bulan/matahari (components/tombol-mode.blade.php) di samping logo sidebar (desktop) dan di header mobile. Memakai $flux.dark, jadi tersimpan dan sinkron dengan Settings > Appearance.
+  - Halaman cetak rekap tidak ikut mode gelap (HTML terpisah, meta color-scheme light).
+  - Baris tabel daftar yang bisa diklik: komponen components/baris-tautan.blade.php, gaya di app.css (.baris-tautan).
+    - Dipakai di daftar kelas (ke detail kelas) dan "Kolom nilai terbaru" di dashboard (ke input nilai kolom itu). Daftar siswa belum, karena belum ada halaman detail siswa.
+    - Normal: teks biasa tanpa garis bawah, panah abu-abu di kanan. Hover/Tab: latar sedikit berubah, garis aksen 3px di kiri (box-shadow inset), panah hijau bergeser 3px (tidak bergeser kalau "kurangi animasi" aktif), transisi 150ms.
+    - Tautan aslinya <a> di sel panah (Tab + Enter, wire:navigate); klik di bagian lain baris meneruskan ke tautan itu, kecuali klik pada tombol/isian di dalam baris.
+    - Kolom pertama tabel yang memakai baris ini (dan tabel input nilai) diberi padding kiri 0,75rem supaya garis aksen tidak menimpa teks.
+  - Sorotan baris yang sedang diisi di input nilai: class .baris-isian (gaya di app.css).
 
 ## Aturan kerja
 - Kerjakan satu bagian, jelaskan apa yang dibuat, lalu tunggu konfirmasi saya sebelum lanjut.

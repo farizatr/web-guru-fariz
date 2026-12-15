@@ -8,6 +8,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Selalu terang, tidak ikut mode gelap aplikasi --}}
+    <meta name="color-scheme" content="light">
     {{-- Dipakai browser sebagai nama file saat "Save as PDF" --}}
     <title>{{ $judulDokumen }}</title>
     {{-- Diganti lewat pilihan orientasi. margin 0: tulisan tanggal/judul/URL bawaan browser tidak muncul. --}}

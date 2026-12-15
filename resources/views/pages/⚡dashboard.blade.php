@@ -109,7 +109,7 @@ new #[Title('Dashboard')] class extends Component {
                     @foreach ($this->tugasTerbaru as $tugas)
                         @php($totalSiswa = $tugas->kelas->siswa_count)
                         @php($persen = $totalSiswa > 0 ? min(100, round($tugas->jumlah_dinilai / $totalSiswa * 100)) : 0)
-                        <flux:table.row wire:key="tugas-{{ $tugas->id }}">
+                        <x-baris-tautan :href="route('nilai.input', ['kelas' => $tugas->kelas_id, 'tugas' => $tugas->id])" :label="'Isi nilai '.$tugas->judul.', '.$tugas->kelas->nama.', '.$tugas->mapel->nama" wire:key="tugas-{{ $tugas->id }}">
                             <flux:table.cell variant="strong">{{ $tugas->judul }}</flux:table.cell>
                             <flux:table.cell>{{ $tugas->kelas->nama }}</flux:table.cell>
                             <flux:table.cell>{{ $tugas->mapel->nama }}</flux:table.cell>
@@ -117,15 +117,10 @@ new #[Title('Dashboard')] class extends Component {
                             <flux:table.cell class="min-w-40">
                                 <div class="text-sm">{{ $tugas->jumlah_dinilai }} / {{ $totalSiswa }} siswa</div>
                                 <div class="mt-1 h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-700" role="progressbar" aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100">
-                                    <div @class(['h-2 rounded-full', 'bg-green-500' => $persen == 100, 'bg-amber-500' => $persen < 100]) style="width: {{ $persen }}%"></div>
+                                    <div @class(['h-2 rounded-full', 'bg-accent' => $persen == 100, 'bg-amber-500' => $persen < 100]) style="width: {{ $persen }}%"></div>
                                 </div>
                             </flux:table.cell>
-                            <flux:table.cell align="end">
-                                <flux:button :href="route('nilai.input', ['kelas' => $tugas->kelas_id, 'tugas' => $tugas->id])" size="sm" icon="pencil-square" wire:navigate>
-                                    Isi nilai
-                                </flux:button>
-                            </flux:table.cell>
-                        </flux:table.row>
+                        </x-baris-tautan>
                     @endforeach
                 </flux:table.rows>
             </flux:table>

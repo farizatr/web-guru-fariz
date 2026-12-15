@@ -15,7 +15,8 @@ test('admin bisa melihat daftar kelas', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('kelas.index'))
         ->assertOk()
-        ->assertSee($kelas->nama);
+        ->assertSee($kelas->nama)
+        ->assertSee('href="'.route('kelas.show', $kelas).'"', false);
 });
 
 test('admin bisa menambah kelas', function () {
